@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Uma mensagem para você</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+        --bg-color: #0d0d0d;
+        --text-color: #f0f0f0;
+        --card-bg: #1a1a1a;
+        --border-color: rgba(255, 255, 255, 0.08);
+        --accent-color: #0088cc;
+        --button-hover: #1f1f1f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-color);
+      color: var(--text-color);
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-weight: 300;
+      transition: background-color 0.5s ease;
+    }
+
+    #fx {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      background: var(--bg-color);
+    }
+
+    .main-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      overflow-y: auto; /* permite rolar */
+    }
+
+    .start-screen, .letter-card {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .start-screen h2 {
+      font-size: clamp(1.5rem, 4vw, 2.5rem);
+      font-weight: 600;
+      margin-bottom: 2rem;
+    }
+
+    .cta-button {
+      padding: 0.9rem 2.2rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-color);
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 100px;
+      cursor: pointer;
+      transition: background-color 0.3s ease, transform 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .cta-button:hover {
+      background: var(--button-hover);
+      transform: translateY(-2px);
+    }
+
+    .letter-card {
+      display: none;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 2.5rem;
+      max-width: 650px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      animation: fadeInScale 0.8s ease forwards;
+    }
+
+    .letter-card h1 {
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      color: #ffffff; /* branco sólido */
+    }
+
+    .letter-card p {
+      line-height: 1.8;
+      margin: 1rem 0;
+      font-size: clamp(0.95rem, 3.5vw, 1.15rem);
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .letter-card p:first-of-type {
+      margin-top: 0;
+    }
+
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: scale(0.95) translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    /* Player style */
+    .music-player {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      color: var(--text-color);
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      font-family: 'Poppins', sans-serif;
+      border-top: 1px solid var(--border-color);
+      transform: translateY(100%);
+      transition: transform 0.5s ease;
+      z-index: 2;
+    }
+
+    .music-player.visible {
+      transform: translateY(0);
+    }
+
+    .music-cover {
+      width: 55px;
+      height: 55px;
+      border-radius: 8px;
+      margin-right: 15px;
+      object-fit: cover;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .music-info {
+      flex: 1;
+      text-align: left;
+    }
+
+    .music-info strong {
+      display: block;
+      font-size: 1.05rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .music-info span {
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.6);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+
+  <div class="main-container">
+    <div id="start-screen" class="start-screen">
+      <h2>Uma mensagem foi enviada para você</h2>
+      <button class="cta-button" onclick="showLetter()">Aperte para ver</button>
+    </div>
+
+    <div id="letter-card" class="letter-card">
+      <h1>Keanu → Louyse</h1>
+      <p>A gente se fala pouco. Mas eu sei que você sente a minha falta — assim como eu sinto a sua.</p>
+      <p>É estranho… mesmo com a distância, parece que a gente ainda tá perto. Cada conversa mostra que nada mudou de verdade.</p>
+      <p>E eu sei que a gente ainda vai continuar sendo amigos, que ainda vamos conversar muito mais. A gente pode ser melhor — e eu quero que seja assim.</p>
+    </div>
+  </div>
+
+  <div id="music-player" class="music-player">
+    <img class="music-cover" src="https://raw.githubusercontent.com/Chaosware-a/Capa/main/IMG-20250824-WA0088.jpg" alt="Capa">
+    <div class="music-info">
+      <strong>Me Desculpa Jay Z (ft. 1LUM3)</strong>
+      <span>Baco Exu do Blues</span>
+    </div>
+  </div>
+
+  <audio id="bg-music" loop>
+    <source src="https://raw.githubusercontent.com/Chaosware-a/Aaa/main/PTT-20250824-WA0089.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    function showLetter(){
+      document.getElementById("start-screen").style.display = "none";
+      document.getElementById("letter-card").style.display = "flex";
+      document.getElementById("bg-music").play().catch(e => console.error("Audio playback failed:", e));
+      setTimeout(() => {
+        document.getElementById("music-player").classList.add("visible");
+      }, 500);
+    }
+
+    // Partículas
+    (function(){
+      const c=document.getElementById('fx'),ctx=c.getContext('2d',{alpha:false});
+      const DPR=Math.min(window.devicePixelRatio||1,2);let W=0,H=0,particles=[];
+      const CONF={COUNT:70,SMIN:0.8,SMAX:2.2,VMIN:0.15,VMAX:0.6,TW:0.02};
+      function R(a,b){return Math.random()*(b-a)+a}
+      function resize(){W=innerWidth;H=innerHeight;
+        c.width=W*DPR;c.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
+        init();}
+      function init(){particles=[];
+        for(let i=0;i<CONF.COUNT;i++)particles.push({x:R(0,W),y:R(0,H),r:R(CONF.SMIN,CONF.SMAX),vy:R(CONF.VMIN,CONF.VMAX),vx:R(-0.15,0.15),a:R(0.35,0.85)})}
+      function step(){ctx.fillStyle='rgba(13,13,13,0.25)';ctx.fillRect(0,0,W,H);
+        for(let p of particles){
+          if(Math.random()<CONF.TW)p.a=Math.min(1,p.a+0.2);else p.a=Math.max(0.3,p.a-0.01);
+          ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+          ctx.fillStyle=`rgba(255,255,255,${p.a})`;ctx.fill();
+          p.y-=p.vy;p.x+=p.vx;
+          if(p.y<-10){p.y=H+10;p.x=R(0,W);}
+          if(p.x<-10)p.x=W+10;if(p.x>W+10)p.x=-10;
+        }
+        requestAnimationFrame(step)}
+      addEventListener('resize',resize);resize();requestAnimationFrame(step);
+    })();
+  </script>
+</body>
+</html>
